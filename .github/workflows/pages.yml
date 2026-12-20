@@ -1,0 +1,74 @@
+name: Terbitkan IdentCloud
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: identcloud-pages-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: identcloud-dist
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Pasang Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-save --no-audit --no-fund wrangler@4.176.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: identcloud-dist
+          path: dist/
+      - name: Terbitkan ke Cloudflare Pages
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Isi CLOUDFLARE_ACCOUNT_ID di GitHub Actions}"
+          : "${CLOUDFLARE_API_TOKEN:?Isi CLOUDFLARE_API_TOKEN di GitHub Actions}"
+          test -s dist/index.html && test -s dist/_headers || exit 1
+          # Direct Upload dapat memakai nama cabang produksi yang berbeda dari GitHub.
+          branch=$(curl --fail --silent --show-error --retry 2 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/identcloud" \
+            | jq -er '.result.production_branch | select(type == "string" and length > 0)')
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name=identcloud --branch="$branch" --commit-hash="$GITHUB_SHA"

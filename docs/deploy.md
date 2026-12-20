@@ -2,7 +2,15 @@
 
 ## Cloudflare Pages dengan analisis di browser
 
-Proyek Pages bernama `identcloud` menggunakan Direct Upload. Perubahan GitHub dan penerbitan Pages dilakukan terpisah. Kode sumber dan data latih tidak perlu diunggah ke Pages. Siapa pun yang membuka situs dapat mengunduh bobot model dan pengklasifikasinya.
+Proyek Pages `identcloud` menggunakan Direct Upload. [GitHub Actions](../.github/workflows/pages.yml) menjalankan pemeriksaan, membangun situs, lalu menerbitkan isi `dist` pada setiap push ke `main`. Wrangler membaca nama cabang produksi proyek dari Cloudflare. Siapa pun yang membuka situs dapat mengunduh bobot model dan pengklasifikasinya.
+
+### Aktivasi sekali
+
+1. Buat [token Cloudflare untuk Pages](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) dengan izin **Account → Cloudflare Pages → Edit**. Batasi ke akun yang memiliki proyek `identcloud`.
+2. Di GitHub buka **Settings → Secrets and variables → Actions**. Pada tab **Variables** simpan ID akun dalam variabel repositori `CLOUDFLARE_ACCOUNT_ID`. Pada tab **Secrets** simpan token dalam rahasia repositori `CLOUDFLARE_API_TOKEN`. Jangan menaruh token di kode, log, atau ZIP. Hanya langkah penerbitan yang menerima token tersebut.
+3. Buka **Actions → Terbitkan IdentCloud → Run workflow** pada `main` untuk menguji sambungan. Pastikan kedua tugas berhasil dan commit produksi di **Cloudflare → Workers & Pages → identcloud → Deployments** sesuai dengan GitHub. Jika pemeriksaan gagal, versi publik sebelumnya tetap berjalan.
+
+### Penerbitan manual jika diperlukan
 
 1. Di folder proyek jalankan `npm ci`, `npm run build:pages` dan `npm run test:pages`. Model dipotong menjadi lima berkas untuk memenuhi batas ukuran per berkas. Browser memeriksa SHA-256 setelah menyatukan potongan.
 2. Di Workers & Pages, buka proyek identcloud dan buat deployment produksi. Unggah **isi** folder `dist` sebagai ZIP. Pastikan `index.html`, `_headers`, folder `models` dan `ort` berada di tingkat teratas. Jangan unggah ZIP kode sumber atau berkas konfigurasi lokal.
