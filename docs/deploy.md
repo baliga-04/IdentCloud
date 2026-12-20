@@ -1,25 +1,36 @@
 # Publikasi IdentCloud melalui Cloudflare
 
-## Cloudflare Pages dengan analisis di browser
+## Penerbitan otomatis melalui Cloudflare Workers Builds
 
-Proyek Pages `identcloud` menggunakan Direct Upload. [GitHub Actions](../.github/workflows/pages.yml) menjalankan pemeriksaan, membangun situs, lalu menerbitkan isi `dist` pada setiap push ke `main`. Wrangler membaca nama cabang produksi proyek dari Cloudflare. Siapa pun yang membuka situs dapat mengunduh bobot model dan pengklasifikasinya.
+Worker `identcloud` terhubung langsung ke [baliga-04/IdentCloud](https://github.com/baliga-04/IdentCloud). Setiap push ke `main` memicu [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). Cloudflare menangani build dan penerbitan. [GitHub Actions](../.github/workflows/pages.yml) menjalankan pemeriksaan terpisah pada push ke `main`, pull request, atau permintaan manual. Workflow itu hanya membaca repositori dan tidak memerlukan rahasia Cloudflare di GitHub.
 
-### Aktivasi sekali
+### Konfigurasi dan pemeriksaan rilis
 
-1. Buat [token Cloudflare untuk Pages](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) dengan izin **Account → Cloudflare Pages → Edit**. Batasi ke akun yang memiliki proyek `identcloud`.
-2. Di GitHub buka **Settings → Secrets and variables → Actions**. Pada tab **Variables** simpan ID akun dalam variabel repositori `CLOUDFLARE_ACCOUNT_ID`. Pada tab **Secrets** simpan token dalam rahasia repositori `CLOUDFLARE_API_TOKEN`. Jangan menaruh token di kode, log, atau ZIP. Hanya langkah penerbitan yang menerima token tersebut.
-3. Buka **Actions → Terbitkan IdentCloud → Run workflow** pada `main` untuk menguji sambungan. Pastikan kedua tugas berhasil dan commit produksi di **Cloudflare → Workers & Pages → identcloud → Deployments** sesuai dengan GitHub. Jika pemeriksaan gagal, versi publik sebelumnya tetap berjalan.
+1. Di **Workers & Pages**, pilih Worker **identcloud**. Buka **Settings → Build** untuk memeriksa koneksi GitHub, cabang produksi `main`, direktori akar repositori, perintah build `npm run build`, dan perintah penerbitan `npx wrangler deploy`.
+2. Dengan `WORKERS_CI=1`, [skrip build](../scripts/build.mjs) memilih `build:worker`. Skrip menjalankan ESLint, TypeScript, tes unit, lalu `build:pages` untuk menyiapkan berkas statis. Tanpa variabel itu, `npm run build` menyiapkan server Next.js lokal. Untuk mengulang proses Worker di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages`.
+3. [wrangler.jsonc](../wrangler.jsonc) mengarahkan Wrangler ke folder `dist`. Model dibagi menjadi lima bagian. Browser memeriksa SHA-256 setelah menyatukan bagian tersebut dan menganalisis foto di perangkat pengguna. Bobot model dapat diunduh oleh pengunjung.
+4. Setelah push, cocokkan commit di **Builds** dan **Deployments** dengan cabang `main`. Jika Cloudflare menyediakan `WORKERS_CI_COMMIT_SHA`, header `X-IdentCloud-Release` memuat 12 karakter pertama SHA commit. Periksa juga halaman dan sitemap pada domain publik.
 
-### Penerbitan manual jika diperlukan
+```powershell
+curl.exe -fsSI https://identcloud.israqjumatul.workers.dev/
+curl.exe -fsSI https://identcloud.my.id/
+curl.exe -fsSI https://www.identcloud.my.id/
+curl.exe -fsS https://identcloud.my.id/sitemap.xml
+$env:PAGES_TEST_URL = "https://identcloud.my.id"
+npm.cmd run test:pages
+```
 
-1. Di folder proyek jalankan `npm ci`, `npm run build:pages` dan `npm run test:pages`. Model dipotong menjadi lima berkas untuk memenuhi batas ukuran per berkas. Browser memeriksa SHA-256 setelah menyatukan potongan.
-2. Di Workers & Pages, buka proyek identcloud dan buat deployment produksi. Unggah **isi** folder `dist` sebagai ZIP. Pastikan `index.html`, `_headers`, folder `models` dan `ort` berada di tingkat teratas. Jangan unggah ZIP kode sumber atau berkas konfigurasi lokal.
-3. Verifikasi alamat `https://identcloud.pages.dev`. Pada Custom domains tambahkan `identcloud.my.id` dan, jika digunakan, `www.identcloud.my.id`. Tinjau perubahan DNS pada setiap nama dan tunggu sampai domain serta sertifikat HTTPS aktif.
-4. Untuk menjalankan pemeriksaan pada situs yang sudah terbit, isi `$env:PAGES_TEST_URL = "https://identcloud.my.id"` di PowerShell dan jalankan `npm run test:pages`. Pengujian kamera menggunakan simulasi. Uji kamera fisik memerlukan izin pengunjung di browser.
+### Rute produksi dan pemulihan melalui Pages
+
+Pertahankan CNAME untuk `@` dan `www` yang mengarah ke `identcloud.pages.dev` dengan status **Proxied**. Di **Settings → Domains & Routes** pada Worker, periksa [rute](https://developers.cloudflare.com/workers/configuration/routing/routes/) `identcloud.my.id/*` dan `www.identcloud.my.id/*`. Rute ini menempatkan Worker di depan kedua nama host. Bandingkan header rilis ketiga alamat setelah setiap perubahan rute.
+
+Proyek Pages lama `identcloud` menggunakan Direct Upload dan menyimpan rilis cadangan terpisah. Push ke GitHub tidak memperbarui cadangan tersebut. Jika perlu memulihkan layanan, periksa [situs cadangan](https://identcloud.pages.dev/) dan status kedua domain di **Pages → Custom domains**. Jika cadangan masih layak, lepas kedua rute Worker sambil mempertahankan CNAME dan domain Pages. Setelah perbaikan diuji di `workers.dev`, pasang kembali kedua rute dan periksa header rilis, HTTPS, serta fitur unggah.
+
+Untuk memperbarui cadangan secara manual, unggah ZIP berisi **isi** folder `dist` ke proyek Pages. Pastikan `index.html`, `_headers`, `models` dan `ort` berada di tingkat teratas. Hindari menyertakan kode sumber dan berkas konfigurasi lokal. Pengujian otomatis kamera memakai simulasi. Uji kamera fisik memerlukan izin pengunjung di browser.
 
 ## Alternatif untuk menjalankan server Next.js
 
-Petunjuk berikut berlaku untuk server terpisah. Docker, Nginx dan sertifikat origin tidak diperlukan untuk versi statis Pages.
+Petunjuk berikut berlaku untuk server terpisah. Versi statis Workers dan Pages dapat berjalan tanpa Docker, Nginx, atau sertifikat origin yang dikelola sendiri.
 
 ## 1. Jalankan layanan inferensi
 

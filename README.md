@@ -2,11 +2,13 @@
 
 Aplikasi berbahasa Indonesia untuk mempelajari 10 genus awan. Versi ini dibangun ulang dari instruksi dan laporan sesi “web awan” dengan ilustrasi asli sesi itu. Model lokal memakai [SigLIP 2](https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX) dan pengklasifikasi IdentCloud yang dilatih dengan foto Howard-Cloud-X dan CCSN. Next.js, TypeScript dan Tailwind CSS menjalankan antarmuka. Sharp dan ONNX Runtime memproses foto di CPU server. Tidak diperlukan API berbayar, GPU, Python atau akun layanan untuk menjalankan aplikasi.
 
-## Cloudflare Pages
+## Situs publik dan penerbitan otomatis
+
+[IdentCloud](https://identcloud.my.id/) menggunakan aset statis Cloudflare Workers. Setiap push ke `main` di [baliga-04/IdentCloud](https://github.com/baliga-04/IdentCloud) memicu Workers Builds. Cloudflare menjalankan `npm run build` dengan `WORKERS_CI=1`, lalu menerbitkan isi `dist` setelah pemeriksaan berhasil. [GitHub Actions](.github/workflows/pages.yml) hanya menguji kode dan memeriksa hasil build. Penerbitan tidak memerlukan token Cloudflare di GitHub.
 
 Versi statis memakai React dan ONNX Runtime Web. Browser menganalisis foto tanpa mengunggahnya. Pengunduhan model dan runtime sekitar 110 MB dimulai setelah memilih **Analisis foto** untuk gambar yang lolos pemeriksaan awal. Browser dapat menyimpan berkas model dalam cache. Perangkat memerlukan memori untuk memuat model dan menjalankan WebAssembly. Fitur Roboflow dan API server hanya tersedia di versi Next.js.
 
-Bangun dengan `npm ci` lalu `npm run build:pages`. Jalankan `npm run test:pages` untuk menguji versi statis di Chrome. Lihat [panduan penerbitan](docs/deploy.md) dan [hasil uji](docs/verification.md).
+Untuk meniru proses produksi di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages` di komputer dengan Chrome. Tanpa `WORKERS_CI=1`, perintah `npm run build` menyiapkan server Next.js lokal. Lihat [panduan penerbitan dan pemulihan melalui Pages](docs/deploy.md) serta [hasil uji](docs/verification.md).
 
 ## Mencoba aplikasi Next.js
 
@@ -37,7 +39,7 @@ Untuk penggunaan lokal biasa tidak perlu membuat berkas konfigurasi. Salin [.env
 - [Analisis, kontrak API dan batasan](docs/inference.md) serta [cara membuat ulang model](docs/model.md).
 - [Panduan desain](docs/design.md), [kredit foto](public/credits.txt), dan [lisensi model](public/apache-2.0.txt).
 - [Keamanan](docs/security.md) dan [hasil pengujian](docs/verification.md).
-- [Panduan rilis Docker, Nginx, Cloudflare dan HTTPS](docs/deploy.md). Siapkan host, akses DNS, domain dan sertifikat origin yang valid. TLS publik, HSTS, aturan Cloudflare, pembatasan per klien dan firewall memerlukan konfigurasi di host tujuan.
+- [Panduan rilis Cloudflare Workers](docs/deploy.md) juga mencakup pilihan menjalankan server Next.js terpisah melalui Docker dan Nginx.
 
 ## Menguji ulang
 
