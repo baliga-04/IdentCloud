@@ -15,10 +15,38 @@ test.beforeEach(async ({page, baseURL}) => {
   });
 });
 
+test("Pages menyajikan sitemap, robots dan beranda kanonis tanpa kesalahan font", async ({ page, request }) => {
+  const canonical = "https://identcloud.my.id/";
+  const robots = await request.get("/robots.txt", {maxRedirects: 0});
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Sitemap: " + canonical + "sitemap.xml");
+  const sitemap = await request.get("/sitemap.xml", {maxRedirects: 0});
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()["content-type"]).toMatch(/^(application|text)\/xml/);
+  const home = await page.goto("/");
+  expect(home?.status()).toBe(200);
+  expect(home?.headers()["x-robots-tag"] || "").not.toMatch(/noindex/i);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+  const locations = await page.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return Array.from(doc.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9", "loc"),
+      element => element.textContent?.trim());
+  }, await sitemap.text());
+  expect(locations).toContain(canonical);
+  // Ask Chrome to load every subset, including those unused in the initial viewport.
+  const loaded = await page.evaluate(async () => {
+    const faces = Array.from(document.fonts).filter(f => f.family.includes("Plus Jakarta Sans"));
+    return (await Promise.all(faces.map(f => f.load()))).length;
+  });
+  expect(loaded).toBeGreaterThan(0);
+});
+
 test("Pages memproses foto di browser dan memakai kembali model", async ({ page, baseURL }) => {
   const sent: string[] = [];
   const analytics = new Set<Request>();
   const chunks: string[] = [];
+  const origin = new URL(baseURL!).origin;
+  const site = origin === "https://www.identcloud.my.id" ? "https://identcloud.my.id" : origin;
   page.on("request", req => {
     // Cloudflare can insert a performance beacon. Only exempt the specific
     // script if Chrome confirms that CSP blocked it before transmission.
@@ -26,7 +54,8 @@ test("Pages memproses foto di browser dan memakai kembali model", async ({ page,
         /^https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/v[\da-f]+$/.test(req.url())) {
       analytics.add(req);
     } else if (req.method() !== "GET" ||
-        (/^https?:/.test(req.url()) && new URL(req.url()).origin !== new URL(baseURL!).origin)) {
+        (/^https?:/.test(req.url()) && new URL(req.url()).origin !== site &&
+          !(req.isNavigationRequest() && req.url() === origin + "/"))) {
       sent.push(req.url());
     }
     if (req.url().endsWith(".bin")) chunks.push(req.url());
