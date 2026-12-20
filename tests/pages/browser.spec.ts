@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Request } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 test.beforeEach(async ({page, baseURL}) => {
@@ -17,10 +17,22 @@ test.beforeEach(async ({page, baseURL}) => {
 
 test("Pages memproses foto di browser dan memakai kembali model", async ({ page, baseURL }) => {
   const sent: string[] = [];
+  const analytics = new Set<Request>();
   const chunks: string[] = [];
   page.on("request", req => {
-    if (req.method() !== "GET" || (/^https?:/.test(req.url()) && new URL(req.url()).origin !== new URL(baseURL!).origin)) sent.push(req.url());
+    // Cloudflare can insert a performance beacon. Only exempt the specific
+    // script if Chrome confirms that CSP blocked it before transmission.
+    if (req.method() === "GET" && req.resourceType() === "script" &&
+        /^https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/v[\da-f]+$/.test(req.url())) {
+      analytics.add(req);
+    } else if (req.method() !== "GET" ||
+        (/^https?:/.test(req.url()) && new URL(req.url()).origin !== new URL(baseURL!).origin)) {
+      sent.push(req.url());
+    }
     if (req.url().endsWith(".bin")) chunks.push(req.url());
+  });
+  page.on("requestfailed", req => {
+    if (req.failure()?.errorText === "csp") analytics.delete(req);
   });
   await page.goto("/");
   await page.setViewportSize({width: 390, height: 844});
@@ -33,6 +45,7 @@ test("Pages memproses foto di browser dan memakai kembali model", async ({ page,
     await page.keyboard.press("Escape");
   }
   expect(chunks).toHaveLength(5);
+  expect(analytics.size).toBe(0);
   expect(sent).toEqual([]);
 });
 
