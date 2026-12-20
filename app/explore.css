@@ -1,0 +1,105 @@
+.weather-link { gap: 4px; }
+.weather-link svg { width: 16px; }
+.shortcuts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.shortcuts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 680;
+  font-size: clamp(14px, 1.15vw, 16px);
+}
+.shortcuts button + button { border-left: 1px solid var(--edge); }
+.shortcuts button svg { color: var(--blue); transition: transform .2s ease; }
+.shortcuts button:hover { color: var(--blue); }
+.shortcuts button:hover svg { transform: translateY(-2px); }
+.shortcuts + .catalog { padding-top: 38px; }
+
+dialog[data-view=compare] { width: min(840px, 96vw); }
+dialog[data-view=zoom] { width: min(1080px, 96vw); }
+dialog[data-view=zoom] img { width: 100%; max-height: calc(94dvh - 120px); object-fit: contain; }
+dialog[data-view=journal] { width: min(690px, 96vw); }
+dialog[data-view=quiz] { width: min(580px, 96vw); }
+dialog[open] > .panel { animation: show-panel .18s ease-out; }
+@keyframes show-panel { from { opacity: .35; transform: translateY(5px); } }
+.compare-body select {
+  display: block; width: 100%; max-width: 100%; min-height: 44px;
+  border-radius: 10px; border: 1px solid var(--edge); padding-inline: 12px 4px;
+  font-size: 15px; font-weight: 680; background-color: white; cursor: pointer;
+}
+.compare-toolbar { display: flex; align-items: center; gap: 0 18px; flex-wrap: wrap; }
+.compare-toolbar select { width: auto; margin-right: auto; font-size: 14px; font-weight: 540; }
+.compare-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.compare-columns .level { margin: 12px 0 6px; font-size: 12px; }
+.compare-image { display: block; position: relative; width: 100%; margin-top: 10px; border-radius: 12px; overflow: hidden; background: #f0f5fb; cursor: zoom-in; }
+.compare-image img { width: 100%; aspect-ratio: 1.85; object-fit: cover; }
+.compare-image svg { position: absolute; bottom: 9px; right: 9px; color: white; background: #031b3da6; padding: 7px; border-radius: 50%; width: 34px; height: 34px; }
+.compare-user img { aspect-ratio: auto; height: clamp(120px,24dvh,240px); object-fit: contain; }
+.panel p.compare-hint { background: #edf5ff; color: var(--ink); padding: 12px 16px; border-radius: 10px; }
+dialog[data-view=compare] .panel-actions { justify-content: space-between; }
+
+.quiz-count, .quiz-review li, .quiz-choices button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.quiz-count { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+.quiz-count progress { height: 8px; width: 50%; accent-color: var(--blue); }
+.panel .quiz-body h3 { font-size: 18px; margin-bottom: 12px; }
+.quiz-image { width: 100%; max-height: 36dvh; object-fit: contain; border-radius: 12px; background: #f0f5fb; }
+.quiz-help summary { cursor: pointer; padding-block: 11px; color: var(--blue); font-weight: 650; font-size: 14px; }
+.quiz-clues { padding: 16px 16px 16px 36px; border-radius: 12px; background: #f0f5fb; }
+.quiz-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-block: 6px; }
+.quiz-choices button {
+  font-weight: 650; font-size: 15px; min-height: 48px; border-radius: 12px; padding: 8px 12px; gap: 4px;
+  border: 1px solid var(--edge);
+}
+.quiz-choices button:hover:enabled, .quiz-choices [data-state=answer] {
+  color: var(--blue); background: #edf5ff; border-color: var(--blue);
+}
+.quiz-choices button:disabled { opacity: 1; cursor: default; }
+.quiz-choices [data-state=miss] { text-decoration: line-through; color: var(--muted); }
+.quiz-body .quiz-feedback { margin-top: 18px; }
+.quiz-feedback p { margin-top: 6px; }
+.panel p.quiz-score b { font-size: 26px; color: var(--blue); margin-right: 6px; }
+.quiz-review li { padding-block: 12px; border-top: 1px solid var(--edge); flex-wrap: wrap; }
+.quiz-review li div { margin-right: auto; }
+.quiz-review img { width: 70px; height: 54px; object-fit: cover; border-radius: 8px; }
+.quiz-review svg { color: var(--blue); }
+
+@media (min-width: 821px) and (max-width: 990px) {
+  header nav { font-size: 13px; gap: 14px; }
+  header .guide { padding: 0 12px; }
+}
+@media (max-width: 720px) {
+  .shortcuts { grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); padding-block: 10px; }
+  .shortcuts button { justify-content: start; gap: 8px; font-size: 13px; min-height: 44px; }
+  .shortcuts button:nth-child(odd) { border-left: none; }
+  .shortcuts button:nth-child(even) { padding-left: clamp(10px,5vw,36px); }
+  .shortcuts + .catalog { padding-top: 28px; }
+  .compare-toolbar select { width: 100%; }
+  .compare-toolbar .link-button { font-size: 13px; }
+  .compare-columns { gap: 12px; }
+  .compare-columns select { font-size: 14px; padding: 4px; }
+  .compare-columns .level { font-size: 11px; letter-spacing: .02em; }
+  .compare-columns .features { font-size: 13px; padding-left: 15px; }
+  .compare-columns .features li + li { margin-top: 6px; }
+  .compare-image img { aspect-ratio: 1.3; }
+  .compare-image svg { width: 28px; height: 28px; padding: 6px; bottom: 5px; right: 5px; }
+  .panel p.compare-hint { font-size: 13px; padding: 10px; }
+  .quiz-choices button { font-size: 13px; padding-inline: 8px; }
+  .quiz-choices svg { width: 16px; }
+}
+@media (max-width: 380px) {
+  .shortcuts button { font-size: 12px; gap: 5px; }
+  .shortcuts button svg { width: 17px; }
+  .quiz-choices { grid-template-columns: 1fr; gap: 6px; }
+  .compare-columns select { font-size: 12px; padding: 0; }
+  dialog[data-view=compare] > .panel { --pad: 12px; }
+  dialog[data-view=compare] .panel-actions .pill { font-size: 13px; padding-inline: 10px; }
+}

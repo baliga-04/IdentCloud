@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "../components/journal.css";
+@import "../components/offline.css";
+@import "./regions.css";
+@import "./explore.css";
 
 :root {
   --ink: #102947;

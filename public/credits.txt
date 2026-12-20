@@ -57,3 +57,47 @@ Tipografi Plus Jakarta Sans • SIL Open Font License 1.1
 Ikon Lucide • ISC dan MIT
 
 Salinan lisensi tersedia di /font-license.txt, /lucide-license.txt dan /apache-2.0.txt.
+
+Foto latihan • Wikimedia Commons
+
+Semua foto latihan diperkecil dan dikonversi ke WebP. Tanda “potongan” menunjukkan bagian foto yang dipilih untuk memperjelas awan. Setiap foto latihan mengikuti lisensi sumbernya. Nama genus mengikuti label di Wikimedia Commons.
+
+Cirrus — kevinlyfellow • Cirrus Clouds.jpg
+https://commons.wikimedia.org/wiki/File:Cirrus_Clouds.jpg
+Domain publik
+
+Cirrocumulus — Mozaika2 • Cirrocumulos clouds.JPG (potongan)
+https://commons.wikimedia.org/wiki/File:Cirrocumulos_clouds.JPG
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Cirrostratus — Rémi Guillot • Nuage cirrostratus.jpg (potongan)
+https://commons.wikimedia.org/wiki/File:Nuage_cirrostratus.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Altocumulus — Rollcloud • Altocumulusclouds.jpg (potongan)
+https://commons.wikimedia.org/wiki/File:Altocumulusclouds.jpg
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+Altostratus — Kr-val • Altostratus se.jpg
+https://commons.wikimedia.org/wiki/File:Altostratus_se.jpg
+Domain publik
+
+Nimbostratus — YuRi YuZi • Nimbostratus clouds.jpg (potongan)
+https://commons.wikimedia.org/wiki/File:Nimbostratus_clouds.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Stratocumulus — Делфина • Stratocumulus clouds.JPG (potongan)
+https://commons.wikimedia.org/wiki/File:Stratocumulus_clouds.JPG
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Stratus — The Great Cloudwatcher • Stratus cloud.jpg
+https://commons.wikimedia.org/wiki/File:Stratus_cloud.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Cumulus — Dominiktesla • Cumulus Clouds.JPG
+https://commons.wikimedia.org/wiki/File:Cumulus_Clouds.JPG
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Cumulonimbus — Bidgee • Cumulonimbus incus cloud.jpg
+https://commons.wikimedia.org/wiki/File:Cumulonimbus_incus_cloud.jpg
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/

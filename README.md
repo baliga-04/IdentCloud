@@ -8,7 +8,18 @@ Aplikasi berbahasa Indonesia untuk mempelajari 10 genus awan. Versi ini dibangun
 
 Versi statis memakai React dan ONNX Runtime Web. Browser menganalisis foto tanpa mengunggahnya. Pengunduhan model dan runtime sekitar 110 MB dimulai setelah memilih **Analisis foto** untuk gambar yang lolos pemeriksaan awal. Browser dapat menyimpan berkas model dalam cache. Perangkat memerlukan memori untuk memuat model dan menjalankan WebAssembly. Fitur Roboflow dan API server hanya tersedia di versi Next.js.
 
-Untuk meniru proses produksi di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages` di komputer dengan Chrome. Tanpa `WORKERS_CI=1`, perintah `npm run build` menyiapkan server Next.js lokal. Lihat [panduan penerbitan dan pemulihan melalui Pages](docs/deploy.md) serta [hasil uji](docs/verification.md).
+Untuk meniru proses produksi di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages` di komputer dengan Chrome. Tanpa `WORKERS_CI=1`, perintah `npm run build` menyiapkan server Next.js lokal. Lihat [panduan penerbitan](docs/deploy.md) serta [hasil uji](docs/verification.md).
+
+## Mengamati langit
+
+- **Bandingkan awan** membuka dua contoh katalog lengkap dengan ciri visual dan pembesaran. Buka dari hasil analisis untuk menyertakan foto atau potongan yang sama. Pengguna dapat mengganti kedua pilihan atau memilih **Belum yakin**.
+- **Pilih area** memusatkan analisis pada satu bagian foto. Seret bingkai dan sudut kanan bawah atau gunakan tombol panah, Shift + panah dan pengaturan piksel. Ukuran terkecil 96 × 96 piksel. Analisis foto utuh lebih dahulu untuk bisa meninjau kembali hasilnya tanpa menjalankan ulang model.
+- **Multi-awan** membagi foto menjadi dua hingga empat bingkai sesuai dimensi foto. Sesuaikan bingkai sebelum menjalankan analisis berurutan. Hasil berlaku untuk setiap potongan. Batas awan dan jumlah genus sebenarnya tidak diketahui.
+- **Jurnal awan** menyimpan hasil awal, waktu, catatan, koreksi, serta lokasi dan foto kecil opsional. Maksimal 100 catatan atau 2,4 juta karakter JSON per peramban dan situs. Gunakan **Ekspor JSON** sebelum membersihkan data situs. File jurnal pribadi memuat seluruh data yang disimpan.
+- **Buka peta** tersedia jika koordinat terisi. Tautan ke [Peta Cuaca Indonesia](https://baliga-04.github.io/website/) menyertakan koordinat, waktu UTC dan pilihan awan, hujan atau angin di fragmen URL. Peta memilih waktu model terdekat dan memberi tahu pengguna jika jam pengamatan di luar rentang.
+- **Koreksi sukarela** menghasilkan berkas terpisah yang berisi perkiraan dan label koreksi. Foto kecil perlu persetujuan satu per satu. Berkas tetap di perangkat dan tidak otomatis digunakan untuk melatih model.
+- **Mode offline** di versi Cloudflare menyimpan aplikasi, foto latihan dan model setelah pengguna meminta unduhan. Ukuran ditampilkan sebelum unduhan. Tunggu status **Siap digunakan offline**. Pengguna dapat membatalkan, memperbarui, atau menghapus paket tanpa menghapus jurnal. Peramban dapat mengosongkan cache ketika ruang penyimpanan terbatas. Peta cuaca membutuhkan koneksi internet.
+- **Kuis awan** mengacak lima pertanyaan dari 20 foto beserta petunjuk, pembahasan dan ulasan jawaban. Memulai kuis dari pembanding menyertakan kedua genus pilihan. Atribusi ada di [kredit foto](public/credits.txt).
 
 ## Mencoba aplikasi Next.js
 

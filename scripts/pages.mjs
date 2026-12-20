@@ -14,6 +14,7 @@ for (let i = 0; i * chunk < bytes.length; ++i) {
 }
 await copyFile("models/head.json", "dist/models/head.json");
 await copyFile("app/icon.svg", "dist/icon.svg");
+await copyFile("scripts/offline-worker.js", "dist/sw.js");
 const ortDir = "dist/ort/1.31.1";
 await mkdir(ortDir, {recursive:true});
 for (const file of ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) {
@@ -24,7 +25,7 @@ const release = /^[a-f0-9]{40}$/i.test(sha) ? "\n  X-IdentCloud-Release: " + sha
 await writeFile("dist/_headers", `/*${release}
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(self)
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
 /models/${hash.slice(0,12)}/*
   Cache-Control: public, max-age=31536000, immutable
@@ -32,4 +33,8 @@ await writeFile("dist/_headers", `/*${release}
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
+/offline.json
+  Cache-Control: no-cache
 `);

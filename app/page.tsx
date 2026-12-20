@@ -1,41 +1,26 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  ArrowUp, ArrowUpRight, Camera, ChevronRight, CircleHelp, CloudSun, Focus,
-  ImageUp, LoaderCircle, Menu, ScanLine, Sun, Upload, X,
+  ArrowUp, ArrowUpRight, BookOpen, Camera, ChevronRight, CircleHelp, CloudSun, Columns2,
+  Download, Focus, GraduationCap, ImageUp, LoaderCircle, Menu, ScanLine, Sun, Upload, X,
 } from "lucide-react";
 import { catalog, type Cloud } from "@/lib/catalog";
 import CameraView from "@/components/CameraView";
 import PhotoView, { Features } from "@/components/PhotoView";
+import Dialog from "@/components/Dialog";
+import Compare from "@/components/Compare";
+import Quiz from "@/components/Quiz";
+import Offline from "@/components/Offline";
+import Journal from "@/components/Journal";
+import type { Analysis } from "@/lib/contract";
 
 type Panel = "camera" | "guide" | "about" | "example" | { photo: File; id: number; reference?: Cloud } | { error: string };
 const groups = ["Semua", "Tinggi", "Menengah", "Rendah", "Vertikal"] as const;
 const photoUrl = (cloud: Cloud) => "/clouds/" + cloud.name.toLowerCase() + ".webp";
 
-function Dialog({ children, close, title = "panel-title" }: {
-  children: ReactNode;
-  close: () => void;
-  title?: string;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const element = ref.current!;
-    element.showModal();
-    return () => element.close();
-  }, []);
-  return (
-    <dialog ref={ref} aria-labelledby={title}
-      onCancel={(event) => { event.preventDefault(); close(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <div className="panel">
-        <button aria-label="Tutup" className="close" onClick={close}><X /></button>
-        {children}
-      </div>
-    </dialog>
-  );
-}
+type Draft = { photo: File; analysis: Analysis; area?: string };
 
 function Brand() {
   return <a className="brand" href="#identifikasi"><CloudSun strokeWidth={2.1} />IdentCloud</a>;
@@ -65,6 +50,8 @@ function About({ onPick, guide, roboflow }: { onPick: () => void; guide: boolean
           <p>Centang <strong>Mode ketat</strong> di pratinjau untuk mengurangi tebakan. Mode ini lebih sering menahan jawaban. Skor model belum menunjukkan peluang benar, jadi hasil tampil tanpa persentase.</p>
           <h3>3. Cocokkan cirinya</h3>
           <p>Genus adalah kelompok utama awan. Spesies membedakan bentuk dalam satu genus. Foto saja tidak cukup untuk memastikan spesies atau ketinggian.</p>
+          <h3>4. Catat pengamatan</h3>
+          <p>Pilih Simpan ke jurnal untuk menambahkan koreksi, waktu dan lokasi. Jurnal hanya ada di peramban ini. Ekspor salinannya sebelum menghapus data situs.</p>
           <p className="fine">Gunakan untuk belajar mengenali langit. Untuk peringatan cuaca, ikuti informasi resmi BMKG.</p>
         </>
       )}
@@ -75,8 +62,14 @@ function About({ onPick, guide, roboflow }: { onPick: () => void; guide: boolean
 }
 
 export default function Home() {
+  const inBrowser = process.env.NEXT_PUBLIC_BROWSER_INFERENCE === "1";
+  const [practice, setPractice] = useState<string[]>([]);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [detail, setDetail] = useState<Cloud | null>(null);
+  const [tool, setTool] = useState<"quiz" | "offline" | null>(null);
+  const [journal, setJournal] = useState<{draft?: Draft} | null>(null);
+  const [comparison, setComparison] = useState<{names: string[]; photo?: File} | null>(null);
+  const compare = (names: string[], photo?: File) => setComparison({names, photo});
   const [filter, setFilter] = useState<typeof groups[number]>("Semua");
   const [menu, setMenu] = useState(false);
   const [drag, setDrag] = useState(false);
@@ -186,13 +179,14 @@ export default function Home() {
                 }}>
                 <a href="#identifikasi" className="current">Identifikasi</a>
                 <a href="#katalog">Katalog awan</a>
+                <a href="https://baliga-04.github.io/website/" target="_blank" rel="noopener noreferrer" className="weather-link">Peta Cuaca<ArrowUpRight /></a>
                 <button onClick={() => setPanel("about")}>Cara kerja</button>
                 <button className="guide" onClick={() => setPanel("guide")}><CircleHelp />Panduan foto</button>
               </nav>
             </header>
             <div className="intro">
               <h1 id="title">Kenali awan<br />di langitmu</h1>
-              <p>Unggah foto langit untuk mengenali jenis awan dan mempelajari ciri khasnya.</p>
+              <p>Unggah foto langit untuk mengenali satu awan atau membandingkan beberapa area sekaligus.</p>
               <div className="actions">
                 <button id="unggah" className="pill white" onClick={pick}><Upload />Unggah foto</button>
                 <button className="pill outline" onClick={() => setPanel("camera")}><Camera />Buka kamera</button>
@@ -207,6 +201,12 @@ export default function Home() {
           {drag && <div className="drop"><ImageUp />Lepaskan foto di sini</div>}
         </section>
 
+        <section className="wrap shortcuts" aria-label="Alat pengamatan">
+          <button onClick={() => compare([])}><Columns2 />Bandingkan awan</button>
+          <button onClick={() => setJournal({})}><BookOpen />Jurnal awan</button>
+          <button onClick={() => { setPractice([]); setTool("quiz"); }}><GraduationCap />Kuis awan</button>
+          {inBrowser && <button onClick={() => setTool("offline")}><Download />Mode offline</button>}
+        </section>
         <section id="katalog" className="wrap catalog" aria-labelledby="catalog-title">
           <div className="catalog-head">
             <h2 id="catalog-title">Katalog awan</h2>
@@ -247,7 +247,8 @@ export default function Home() {
           {(panel === "guide" || panel === "about") && <About onPick={pick} guide={panel === "guide"} roboflow={roboflow} />}
           {panel === "example" && <h2 id="panel-title" role="status"><LoaderCircle className="spin" /> Memuat contoh…</h2>}
           {typeof panel === "object" && ("photo" in panel
-            ? <PhotoView photo={panel.photo} reference={panel.reference} roboflow={roboflow} onPick={pick} onDetail={setDetail} />
+            ? <PhotoView photo={panel.photo} reference={panel.reference} roboflow={roboflow} onPick={pick} onDetail={setDetail}
+                onCompare={compare} onSave={(photo,analysis,area) => setJournal({draft:{photo,analysis,area}})} />
             : <>
                 <h2 id="panel-title">Foto belum bisa diproses</h2>
                 <div className="panel-body"><p role="alert">{panel.error}</p></div>
@@ -266,11 +267,26 @@ export default function Home() {
             <Features cloud={detail} />
           </div>
           <div className="panel-actions">
+            <button className="link-button" onClick={() => compare([detail.name])}><Columns2 />Bandingkan</button>
             {panel ? <button className="link-button" onClick={() => setDetail(null)}>Kembali ke hasil</button>
               : <button className="pill primary" onClick={() => example(detail)}><ScanLine />Coba foto ini</button>}
           </div>
         </Dialog>
       )}
+      {tool === "quiz" && <Dialog close={() => setTool(null)} title="quiz-title" variant="quiz">
+        <Quiz onCompare={compare} practice={practice} />
+      </Dialog>}
+      {inBrowser && tool === "offline" && <Dialog close={() => setTool(null)}><Offline /></Dialog>}
+      {journal && <Dialog close={() => setJournal(null)} title="journal-title" variant="journal">
+        <Journal draft={journal.draft} onClose={() => setJournal(null)} onCompare={compare} />
+      </Dialog>}
+      {comparison && <Dialog close={() => setComparison(null)} title="compare-title" variant="compare">
+        <Compare {...comparison} onQuiz={tool === "quiz" ? undefined : pair => {
+          setComparison(null);
+          setPractice(pair);
+          setTool("quiz");
+        }} />
+      </Dialog>}
     </>
   );
 }

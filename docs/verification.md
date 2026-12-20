@@ -1,5 +1,17 @@
 # Hasil pemeriksaan IdentCloud
 
+## Pengamatan, latihan dan mode offline · 21 Desember 2026
+
+Di Windows, `npm run build:worker` lulus lint, TypeScript, 33 tes dan pembuatan aset. `npm run test:pages` lulus 16 skenario di Chrome lokal. Paket offline berisi aplikasi, model, katalog dan 10 foto tambahan untuk latihan. Ukuran build lokal sekitar 111,5 MB.
+
+- Pembanding diuji dari katalog dan dari hasil model. Kuis menguji lima soal, petunjuk, koreksi, skor dan pengulangan.
+- Analisis ONNX di Chrome memproses foto Cirrus, potongan tunggal dan empat area, termasuk pergantian orientasi, pengaturan bingkai dengan papan ketik, mode ketat dan kembali ke hasil foto utuh.
+- Jurnal diuji dengan lokasi simulasi di Lampung, koordinat salah, perubahan catatan, koreksi ganda, ekspor dengan atau tanpa foto terpilih dan penghapusan. URL peta diperiksa untuk ketiga lapisan cuaca. Uji terpisah pada situs peta publik mencakup Lampung, Jayapura, London, waktu di luar rentang dan tautan salah.
+- Chrome membuka ulang halaman, katalog dan analisis tanpa jaringan. Pengujian lokal juga mencakup pembatalan, kerusakan data, penghapusan paket dan pemulihan versi lama setelah pembaruan gagal.
+- Build Next.js dan 18 skenario Chrome lulus dengan kamera sintetis dan dua foto uji independen Howard-Cloud-X. Server menahan hasil pada sampel Cirrus dan mengenali sampel Cumulonimbus. Pengujian ini memeriksa alur aplikasi. Dua contoh belum cukup untuk mengukur akurasi model.
+
+## Pemeriksaan sebelumnya
+
 20 Desember 2026 · Windows x64 · Node.js 26.3.0 · Next.js 16.5.3 · ONNX Runtime 1.31.1
 
 ## Uji unggahan Cloudflare Pages di Chrome lokal

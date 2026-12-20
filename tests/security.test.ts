@@ -24,11 +24,11 @@ test("HTML gets a fresh server-generated CSP and cannot be cached", () => {
   assert.equal(policies.size, 2);
 });
 
-test("camera is same-origin only, other sensitive features and caching disabled", async () => {
+test("camera and optional journal location are same-origin only, microphone and API caching disabled", async () => {
   const rules = await config.headers!();
   const values = new Headers();
   for (const rule of rules) for (const { key, value } of rule.headers) values.set(key, value);
-  assert.equal(values.get("permissions-policy"), "camera=(self), microphone=(), geolocation=()");
+  assert.equal(values.get("permissions-policy"), "camera=(self), microphone=(), geolocation=(self)");
   assert.equal(values.get("x-frame-options"), "DENY");
   assert.equal(values.get("x-content-type-options"), "nosniff");
   assert.equal(values.get("referrer-policy"), "no-referrer");

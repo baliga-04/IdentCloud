@@ -1,0 +1,97 @@
+.region-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--edge);
+}
+.region-modes button {
+  display: flex; justify-content: center; align-items: center; gap: 7px;
+  min-height: 44px; padding: 4px 0 7px;
+  border-bottom: 3px solid transparent;
+  font-size: 14px; font-weight: 650; color: var(--muted);
+}
+.region-modes button:disabled { cursor: default; }
+.region-modes button:hover:enabled { color: var(--blue); }
+.region-modes button[aria-pressed=true] { border-color: var(--blue); color: var(--blue); }
+.region-modes svg, .region-tools svg, .region-followup svg, .region-results svg { width: 18px; height: 18px; }
+.region-modes + p { margin-top: 8px; }
+.region-image {
+  position: relative; width: 100%; margin-inline: auto;
+  isolation: isolate; overflow: hidden; border-radius: 12px; user-select: none;
+}
+.region-image .preview {
+  display: block; height: auto; min-height: 0; max-height: none; border-radius: 0;
+  pointer-events: none;
+}
+.region-overlay { position: absolute; inset: 0; }
+.region-overlay.editing, .region-overlay.editing button { touch-action: none; }
+.region-overlay.editing { cursor: crosshair; }
+.region-overlay.editing button { cursor: move; }
+.region-overlay button {
+  position: absolute;
+  display: grid; place-items: center;
+  color: white; border: 1px dashed white; background: #10294733;
+  box-shadow: inset 0 0 0 1px #102947ad;
+}
+.region-overlay button[aria-pressed=true] {
+  z-index: 1;
+  border: 2px solid white; background: transparent;
+  box-shadow: inset 0 0 0 2px var(--blue), 0 0 0 1200px #1029474d;
+}
+.region-overlay button:focus-visible {
+  outline: 3px solid white; outline-offset: -7px; z-index: 2;
+  box-shadow: inset 0 0 0 8px var(--ink);
+}
+.region-number {
+  position: absolute; top: min(8px, 10%); left: min(8px, 10%);
+  display: grid; place-items: center; width: 26px; height: 26px;
+  background: var(--ink); color: white; font-weight: 750; font-size: 13px; border-radius: 100%;
+  pointer-events: none;
+}
+[aria-pressed=true] > .region-number { background: var(--blue); box-shadow: 0 0 0 2px white; }
+.region-handle {
+  position: absolute; width: 36px; height: 36px; right: -8px; bottom: -8px; cursor: nwse-resize;
+}
+.region-handle::after {
+  content: ""; position: absolute; inset: 6px;
+  border: solid white; border-width: 0 6px 6px 0;
+  filter: drop-shadow(0 1px 2px var(--ink));
+}
+.region-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.region-tools strong { font-size: 14px; }
+.region-tools select {
+  min-height: 44px; max-width: 100%; font-size: 14px; font-weight: 700;
+  color: var(--blue); background: white; cursor: pointer;
+}
+.region-tools .link-button { font-size: 13px; gap: 6px; }
+.region-controls details { font-size: 13px; color: var(--blue); font-weight: 650; }
+.region-controls summary { cursor: pointer; padding-block: 13px; }
+.region-fields, .region-results [role=group] {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 20px;
+}
+.region-fields label { color: var(--ink); }
+.region-fields span { float: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.region-fields input { display: block; width: 100%; height: 44px; accent-color: var(--blue); }
+.region-results [role=group] { margin: 10px 0 0; gap: 8px; }
+.region-results [role=group] button {
+  display: flex; gap: 8px; align-items: center; min-height: 44px;
+  border-radius: 10px; border: 1px solid var(--edge); padding: 6px 9px;
+  text-align: left; overflow-wrap: anywhere; font-size: 13px; font-weight: 600;
+}
+.region-results [role=group] [aria-pressed=true] { color: var(--blue); border-color: var(--blue); background: #eff6ff; }
+.region-results button > span {
+  display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; font-weight: 750;
+}
+.region-results [aria-pressed=true] > span { background: var(--blue); color: white; border-radius: 100%; }
+.region-results .link-button { margin-top: 8px; text-align: left; }
+.region-followup .row { gap: 8px; }
+.region-followup .chip { font-size: 13px; padding-inline: 14px; color: var(--blue); }
+.region-followup p { margin-top: 8px; }
+.panel-actions .region-progress { flex: 1 1 130px; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 460px) {
+  .region-modes button { flex-direction: column; gap: 4px; font-size: 12px; min-height: 54px; }
+  .region-results [role=group] { grid-template-columns: 1fr; }
+  .region-followup .chip { flex: 1 1 auto; }
+}
+@media (max-height: 500px) {
+  .region-modes button { min-height: 44px; }
+}
