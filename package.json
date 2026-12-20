@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "e2e": "playwright test",
-    "build:pages": "vite build && node scripts/pages.mjs",
+    "build:pages": "vite build && node scripts/pages.mjs && tsx --tsconfig pages-static/tsconfig.json pages-static/render.tsx",
     "test:pages": "playwright test -c playwright.pages.config.ts"
   },
   "keywords": [],

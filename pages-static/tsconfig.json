@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../*"],
+      "next/image": ["./Image.tsx"]
+    }
+  },
+  "include": ["*.tsx", "../app/page.tsx", "../components/*.tsx"]
+}
