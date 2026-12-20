@@ -1,0 +1,59 @@
+IdentCloud • Kredit foto dan lisensi
+
+Langit halaman utama berasal dari gambar yang dibuat dalam sesi ChatGPT “web awan” milik pengguna.
+Foto katalog bersumber dari Wikimedia Commons. Setiap berkas dikonversi ke WebP, diubah ukurannya dan dapat dipotong pada tampilan. Lisensi setiap versi foto mengikuti sumber masing-masing. Tautan di bawah memuat riwayat serta rincian kredit.
+
+Cirrus — PiccoloNamek
+https://commons.wikimedia.org/wiki/File:CirrusField-color.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Cirrocumulus — LivingShadow
+https://commons.wikimedia.org/wiki/File:Cirrocumulus_20040830.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Cirrostratus — The Great Cloudwatcher
+https://commons.wikimedia.org/wiki/File:Cirrostratus_with_mock_sun.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Altocumulus — Bidgee
+https://commons.wikimedia.org/wiki/File:Altocumulus.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Altostratus — Famartin
+https://commons.wikimedia.org/wiki/File:2020-12-31_16_06_58_Altostratus_with_a_wavy_undulating_base_above_the_Dulles_section_of_Sterling%2C_Loudoun_County%2C_Virginia.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Nimbostratus — LivingShadow (Simon), koreksi warna oleh Togabi
+https://commons.wikimedia.org/wiki/File:Ns1.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Stratocumulus — Rollcloud
+https://commons.wikimedia.org/wiki/File:Flat_Stratocumulus_Cloud.jpg
+Domain publik
+
+Stratus — kallerna
+https://commons.wikimedia.org/wiki/File:Stratus_clouds_Vodno_4.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Cumulus — Kr-val
+https://commons.wikimedia.org/wiki/File:Cumulusmediocrissweden.jpg
+Domain publik
+
+Cumulonimbus — Kamil Nowacki
+https://commons.wikimedia.org/wiki/File:Cumulonimbus_incus_over_Warsaw%2C_Poland.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Acuan genus dan istilah • World Meteorological Organization, International Cloud Atlas
+https://cloudatlas.wmo.int/en/clouds-genera.html
+Model penglihatan SigLIP 2 • Google, konversi ONNX Community • Apache 2.0
+https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX
+Pengklasifikasi IdentCloud • dilatih dengan Howard-Cloud-X dan CCSN
+https://www.kaggle.com/datasets/imbikramsaha/howard-cloudx
+https://www.kaggle.com/datasets/mmichelli/cirrus-cumulus-stratus-nimbus-ccsn-database
+Deteksi opsional • Cloud Classification, Pradeeps Workspace • CC BY 4.0
+https://universe.roboflow.com/pradeeps-workspace-0dhrl/cloud-classification-mf91q-9e2lz
+https://creativecommons.org/licenses/by/4.0/
+Tipografi Plus Jakarta Sans • SIL Open Font License 1.1
+Ikon Lucide • ISC dan MIT
+
+Salinan lisensi tersedia di /font-license.txt, /lucide-license.txt dan /apache-2.0.txt.

@@ -1,0 +1,47 @@
+# Place inside http {}. Use one site per origin or adapt the default server.
+# cloudflare-realip.conf must contain trusted set_real_ip_from entries only.
+limit_req_zone $binary_remote_addr zone=awan:10m rate=10r/m;
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+server {
+    listen 443 ssl;
+    server_name awan.example.com;
+    ssl_certificate /etc/nginx/tls/awan-fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/awan.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    include /etc/nginx/cloudflare-realip.conf;
+    real_ip_header CF-Connecting-IP;
+
+    client_max_body_size 8m;
+    client_body_timeout 10s;
+    proxy_read_timeout 25s;
+    proxy_send_timeout 15s;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Connection "";
+    proxy_request_buffering off;
+    proxy_cache off;
+    access_log off;
+    location / {
+        proxy_pass http://127.0.0.1:3210;
+    }
+    location ^~ /api/ {
+        limit_req zone=awan burst=4 nodelay;
+        limit_req_status 429;
+        proxy_intercept_errors on;
+        error_page 429 = @busy;
+        proxy_pass http://127.0.0.1:3210;
+    }
+    location @busy {
+        default_type application/json;
+        add_header Retry-After 60 always;
+        add_header Cache-Control "private, no-store" always;
+        add_header X-Content-Type-Options nosniff always;
+        return 429 '{"error":"Terlalu banyak permintaan. Coba lagi dalam satu menit."}';
+    }
+}
