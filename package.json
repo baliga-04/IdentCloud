@@ -4,7 +4,9 @@
   "description": "",
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
-    "build": "next build --webpack",
+    "build": "node scripts/build.mjs",
+    "build:server": "next build --webpack",
+    "build:worker": "npm run lint && npm run typecheck && npm test && npm run build:pages",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

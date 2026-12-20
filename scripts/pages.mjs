@@ -19,7 +19,9 @@ await mkdir(ortDir, {recursive:true});
 for (const file of ["ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"]) {
   await copyFile("node_modules/onnxruntime-web/dist/" + file, ortDir + "/" + file);
 }
-await writeFile("dist/_headers", `/*
+const sha = process.env.WORKERS_CI_COMMIT_SHA ?? "";
+const release = /^[a-f0-9]{40}$/i.test(sha) ? "\n  X-IdentCloud-Release: " + sha.slice(0, 12) : "";
+await writeFile("dist/_headers", `/*${release}
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
