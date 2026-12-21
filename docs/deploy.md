@@ -8,7 +8,7 @@ Worker `identcloud` terhubung langsung ke [baliga-04/IdentCloud](https://github.
 
 1. Di **Workers & Pages**, pilih Worker **identcloud**. Buka **Settings → Build** untuk memeriksa koneksi GitHub, cabang produksi `main`, direktori akar repositori, perintah build `npm run build`, dan perintah penerbitan `npx wrangler deploy`.
 2. Dengan `WORKERS_CI=1`, [skrip build](../scripts/build.mjs) memilih `build:worker`. Skrip menjalankan ESLint, TypeScript, tes unit, lalu `build:pages` untuk menyiapkan berkas statis. Tanpa variabel itu, `npm run build` menyiapkan server Next.js lokal. Untuk mengulang proses Worker di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages`.
-3. [wrangler.jsonc](../wrangler.jsonc) mengarahkan Wrangler ke folder `dist`. Model dibagi menjadi lima bagian. Browser memeriksa SHA-256 setelah menyatukan bagian tersebut dan menganalisis foto di perangkat pengguna. Bobot model dapat diunduh oleh pengunjung.
+3. [wrangler.jsonc](../wrangler.jsonc) memasangkan folder `dist` dengan [worker.ts](../worker.ts). Rute `/api/live-weather` ditangani Worker dengan batas 60 permintaan per menit per lokasi Cloudflare. Flag [fetch_redirect_error](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) diperlukan untuk menolak pengalihan penyedia. Model dibagi menjadi lima bagian. Browser memeriksa SHA-256 setelah menyatukan bagian tersebut dan menganalisis foto di perangkat pengguna. Bobot model dapat diunduh oleh pengunjung. Lihat [cara menguji Worker secara lokal](live.md) sebelum publikasi.
 4. Setelah push, cocokkan commit di **Builds** dan **Deployments** dengan cabang `main`. Jika Cloudflare menyediakan `WORKERS_CI_COMMIT_SHA`, header `X-IdentCloud-Release` memuat 12 karakter pertama SHA commit. Periksa juga halaman dan sitemap pada domain publik.
 
 ```powershell
@@ -17,8 +17,12 @@ curl.exe -fsSI https://identcloud.my.id/
 curl.exe -fsSI https://www.identcloud.my.id/
 curl.exe -fsS https://identcloud.my.id/sitemap.xml
 $env:PAGES_TEST_URL = "https://identcloud.my.id"
+$env:LIVE_WEATHER_TEST = "production"
 npm.cmd run test:pages
+Remove-Item Env:LIVE_WEATHER_TEST, Env:PAGES_TEST_URL
 ```
+
+Mode `production` mengizinkan pengujian koneksi GFS hanya di domain utama HTTPS. Chrome menggunakan kamera sintetis dan titik contoh yang dibulatkan di Lampung. Uji pembaruan offline mengganti respons hanya di konteks Chrome yang terisolasi. Berkas situs dan data pengguna lain tidak berubah.
 
 ### Rute produksi dan pemulihan melalui Pages
 
@@ -26,7 +30,7 @@ Pertahankan CNAME untuk `@` dan `www` yang mengarah ke `identcloud.pages.dev` de
 
 Proyek Pages lama `identcloud` menggunakan Direct Upload dan menyimpan rilis cadangan terpisah. Push ke GitHub tidak memperbarui cadangan tersebut. Jika perlu memulihkan layanan, periksa [situs cadangan](https://identcloud.pages.dev/) dan status kedua domain di **Pages → Custom domains**. Jika cadangan masih layak, lepas kedua rute Worker sambil mempertahankan CNAME dan domain Pages. Setelah perbaikan diuji di `workers.dev`, pasang kembali kedua rute dan periksa header rilis, HTTPS, serta fitur unggah.
 
-Untuk memperbarui cadangan secara manual, unggah ZIP berisi **isi** folder `dist` ke proyek Pages. Pastikan `index.html`, `_headers`, `models` dan `ort` berada di tingkat teratas. Hindari menyertakan kode sumber dan berkas konfigurasi lokal. Pengujian otomatis kamera memakai simulasi. Uji kamera fisik memerlukan izin pengunjung di browser.
+Untuk memperbarui cadangan secara manual, unggah ZIP berisi **isi** folder `dist` ke proyek Pages. Pastikan `index.html`, `_headers`, `models` dan `ort` berada di tingkat teratas. Cadangan statis tidak menjalankan endpoint prakiraan. Identifikasi Langsung akan memberi label hasil berbasis foto saja jika API tidak tersedia. Hindari menyertakan kode sumber dan berkas konfigurasi lokal. Pengujian otomatis kamera memakai simulasi. Uji kamera fisik memerlukan izin pengunjung di browser.
 
 ## Alternatif untuk menjalankan server Next.js
 

@@ -76,7 +76,10 @@ test("Pages membatalkan paket dan menolak berkas yang rusak tanpa menyisakan und
 });
 
 test("Pages tetap memakai versi lama bila pembaruan gagal dan beralih setelah berhasil", async ({ page, context }) => {
-  test.skip(!!process.env.PAGES_TEST_URL, "Simulasi pergantian rilis hanya untuk server uji lokal");
+  // Only the isolated Playwright browser sees the substituted manifest and damaged file.
+  const approvedHost = process.env.LIVE_WEATHER_TEST === "production" &&
+    new URL(process.env.PAGES_TEST_URL ?? "http://localhost").origin === "https://identcloud.my.id";
+  test.skip(!!process.env.PAGES_TEST_URL && !approvedHost, "Simulasi pergantian rilis dibatasi ke server lokal atau uji produksi IdentCloud");
   await page.goto("/");
   const dialog = await openOffline(page);
   await dialog.getByRole("button", { name: "Unduh paket offline" }).click();

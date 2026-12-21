@@ -1,4 +1,5 @@
 import { area, SIDE, checkScene, classifyTokens, interpret, type Head } from "./classifier";
+import type { Region } from "./regions";
 
 type Progress = (message: string) => void;
 const hash = "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70";
@@ -32,13 +33,22 @@ let session: ReturnType<typeof loadModel> | undefined;
 
 export async function analyzeBrowser(image: HTMLImageElement, strict: boolean, signal: AbortSignal, progress: Progress) {
   signal.throwIfAborted();
+  const {pixels, data} = readBrowserFrame(image);
+  const rejected = checkScene(pixels);
+  if (rejected) return rejected;
+  const {tokens, head} = await runBrowserModel(data, signal, progress);
+  return interpret(classifyTokens(tokens, head), strict);
+}
+
+export function readBrowserFrame(image: HTMLImageElement, crop?: Region) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SIDE;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, SIDE, SIDE);
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(image, 0, 0, SIDE, SIDE);
+  if (crop) ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, SIDE, SIDE);
+  else ctx.drawImage(image, 0, 0, SIDE, SIDE);
   const rgba = ctx.getImageData(0, 0, SIDE, SIDE).data;
   const pixels = new Uint8Array(area * 3);
   const data = new Float32Array(area * 3);
@@ -49,8 +59,10 @@ export async function analyzeBrowser(image: HTMLImageElement, strict: boolean, s
       data[i+j*area] = channel / 127.5 - 1;
     }
   }
-  const rejected = checkScene(pixels);
-  if (rejected) return rejected;
+  return { pixels, data };
+}
+
+export async function runBrowserModel(data: Float32Array, signal: AbortSignal, progress: Progress) {
   session ??= loadModel(signal, progress).catch(error => {
     session = undefined;
     throw error;
@@ -65,5 +77,5 @@ export async function analyzeBrowser(image: HTMLImageElement, strict: boolean, s
   signal.throwIfAborted();
   const tokens = result.last_hidden_state.data;
   if (!(tokens instanceof Float32Array)) throw Error("Invalid token type");
-  return interpret(classifyTokens(tokens, head), strict);
+  return {tokens, head};
 }

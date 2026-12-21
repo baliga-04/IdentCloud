@@ -13,6 +13,12 @@ test("HTML gets a fresh server-generated CSP and cannot be cached", () => {
     }));
     const policy = res.headers.get("content-security-policy") ?? "";
     assert.match(policy, /script-src 'self' 'nonce-[A-Za-z0-9+/]{24}' 'strict-dynamic'/);
+    assert.match(policy, /script-src [^;]*'wasm-unsafe-eval'/);
+    assert.match(policy, /form-action 'self'(?:;|$)/);
+    if (process.env.NODE_ENV !== "development") {
+      assert.doesNotMatch(policy, /script-src [^;]*'unsafe-eval'/);
+      assert.match(policy, /connect-src 'self'(?:;|$)/);
+    }
     assert.doesNotMatch(policy, /script-src [^;]*'unsafe-inline'/);
     assert.match(policy, /frame-ancestors 'none'/);
     assert.match(policy, /object-src 'none'/);
@@ -24,7 +30,7 @@ test("HTML gets a fresh server-generated CSP and cannot be cached", () => {
   assert.equal(policies.size, 2);
 });
 
-test("camera and optional journal location are same-origin only, microphone and API caching disabled", async () => {
+test("camera and location are same-origin only, microphone and API caching disabled", async () => {
   const rules = await config.headers!();
   const values = new Headers();
   for (const rule of rules) for (const { key, value } of rule.headers) values.set(key, value);
@@ -35,6 +41,8 @@ test("camera and optional journal location are same-origin only, microphone and 
   assert.equal(values.get("cross-origin-resource-policy"), "same-origin");
   assert.equal(values.get("access-control-allow-origin"), null);
   assert.match(values.get("cache-control") ?? "", /no-store/);
+  assert.ok(rules.some(rule => rule.source === "/api/:path*" &&
+    rule.headers.some(({ key, value }) => key === "Cache-Control" && value === "private, no-store")));
   assert.equal(config.images?.unoptimized, true);
 });
 

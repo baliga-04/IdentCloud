@@ -4,14 +4,15 @@ Aplikasi berbahasa Indonesia untuk mempelajari 10 genus awan. Versi ini dibangun
 
 ## Situs publik dan penerbitan otomatis
 
-[IdentCloud](https://identcloud.my.id/) menggunakan aset statis Cloudflare Workers. Setiap push ke `main` di [baliga-04/IdentCloud](https://github.com/baliga-04/IdentCloud) memicu Workers Builds. Cloudflare menjalankan `npm run build` dengan `WORKERS_CI=1`, lalu menerbitkan isi `dist` setelah pemeriksaan berhasil. [GitHub Actions](.github/workflows/pages.yml) hanya menguji kode dan memeriksa hasil build. Penerbitan tidak memerlukan token Cloudflare di GitHub.
+[IdentCloud](https://identcloud.my.id/) menggunakan Cloudflare Workers. Setiap push ke `main` di [baliga-04/IdentCloud](https://github.com/baliga-04/IdentCloud) memicu Workers Builds. Cloudflare menjalankan `npm run build` dengan `WORKERS_CI=1`. Konfigurasi lokal terbaru memasangkan aset `dist` dengan [Worker cuaca](worker.ts). [GitHub Actions](.github/workflows/pages.yml) hanya menguji kode dan memeriksa hasil build. Penerbitan tidak memerlukan token Cloudflare di GitHub.
 
-Versi statis memakai React dan ONNX Runtime Web. Browser menganalisis foto tanpa mengunggahnya. Pengunduhan model dan runtime sekitar 110 MB dimulai setelah memilih **Analisis foto** untuk gambar yang lolos pemeriksaan awal. Browser dapat menyimpan berkas model dalam cache. Perangkat memerlukan memori untuk memuat model dan menjalankan WebAssembly. Fitur Roboflow dan API server hanya tersedia di versi Next.js.
+Versi Cloudflare memakai React dan ONNX Runtime Web. Browser menganalisis foto tanpa mengunggahnya. Pengunduhan model dan runtime sekitar 110 MB dimulai setelah memilih **Analisis foto** untuk gambar yang lolos pemeriksaan awal. Browser dapat menyimpan berkas model dalam cache. Perangkat memerlukan memori untuk memuat model dan menjalankan WebAssembly. Roboflow dan API unggah foto hanya tersedia di versi Next.js.
 
 Untuk meniru proses produksi di komputer sendiri, jalankan `npm ci`, `npm run build:worker`, lalu `npm run test:pages` di komputer dengan Chrome. Tanpa `WORKERS_CI=1`, perintah `npm run build` menyiapkan server Next.js lokal. Lihat [panduan penerbitan](docs/deploy.md) serta [hasil uji](docs/verification.md).
 
 ## Mengamati langit
 
+- **[Identifikasi Langsung](docs/live.md)** memakai kamera, lokasi baru dan waktu foto. Bidik ke atas dan gunakan panduan sudut opsional atau pilih arah secara manual. Foto diproses di perangkat. Server meminta prakiraan GFS melalui Open-Meteo untuk titik yang dibulatkan. Fitur ini terpisah dari **Unggah foto** dan **Buka kamera**. Kedua tombol lama tetap dapat digunakan tanpa lokasi.
 - **Bandingkan awan** membuka dua contoh katalog lengkap dengan ciri visual dan pembesaran. Buka dari hasil analisis untuk menyertakan foto atau potongan yang sama. Pengguna dapat mengganti kedua pilihan atau memilih **Belum yakin**.
 - **Pilih area** memusatkan analisis pada satu bagian foto. Seret bingkai dan sudut kanan bawah atau gunakan tombol panah, Shift + panah dan pengaturan piksel. Ukuran terkecil 96 × 96 piksel. Analisis foto utuh lebih dahulu untuk bisa meninjau kembali hasilnya tanpa menjalankan ulang model.
 - **Multi-awan** membagi foto menjadi dua hingga empat bingkai sesuai dimensi foto. Sesuaikan bingkai sebelum menjalankan analisis berurutan. Hasil berlaku untuk setiap potongan. Batas awan dan jumlah genus sebenarnya tidak diketahui.

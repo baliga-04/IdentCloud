@@ -1,5 +1,24 @@
 # Hasil pemeriksaan IdentCloud
 
+## Identifikasi Langsung · 21 Desember 2026 · lokal
+
+Versi ini diuji pada Windows dan Chrome. Tidak ada publikasi ke Cloudflare atau push ke GitHub. [Panduan menjalankan ulang](live.md) menjelaskan konfigurasi, sensor dan batas sumber.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Build Worker dan Next.js | Keduanya berhasil. ESLint dan TypeScript lulus. Peringatan bundler Vite tentang arahan `use client` tidak menghentikan build. |
+| Unit dan integrasi lokal | 51 dari 51 lulus. Termasuk inferensi ONNX, pembatalan, kualitas foto, beberapa kandidat, penolakan waktu dan jarak grid, satuan, ketiga status pemeriksaan silang, pembatasan dan cache. |
+| HTTP Next.js | 2 dari 2 lulus untuk nonce, kebijakan peramban dan respons privat. |
+| Chrome versi Next.js | 24 dari 24 lulus, termasuk dua sampel Howard-Cloud-X dan satu pemeriksaan koneksi GFS asli. Galeri menahan jawaban untuk contoh Cirrus dan mengenali contoh Cumulonimbus. |
+| Chrome versi statis | 21 dari 21 lulus. Termasuk pembaruan paket offline gagal dan berhasil, jurnal, unggah galeri, analisis area dan alur langsung. |
+| Chrome Worker lokal dengan Wrangler | 20 skenario standar lulus. Simulasi pergantian paket dinonaktifkan oleh konfigurasi saat memakai URL khusus dan lulus pada server statis di atas. Satu pemeriksaan koneksi GFS asli terpisah juga lulus. |
+
+Pengujian menggabungkan kamera video sintetis dari kanvas, titik contoh Lampung, izin simulasi, data cuaca berlabel dan model ONNX sebenarnya. Chrome menunggu respons cuaca sebelum menunjukkan kandidat. Ketika penyedia gagal, hasil diberi label berbasis foto dan permintaan ulang tidak mengirim gambar. Bidikan ke cakrawala tidak mendapat dukungan meski kondisi lapisan cocok. Sensor simulasi 45° ke utara menampilkan contoh geometri dan dibersihkan saat memotret ulang. Pemeriksaan dialog dengan axe lulus. Uji tata letak pada 12 lebar layar dari 320 hingga 1.366 piksel tidak menemukan luapan horizontal.
+
+Pada pengujian dengan **prakiraan sungguhan**, browser menerima HTTP 200 melalui Worker lokal pukul 10.24.18 WIB dan melalui Next.js pukul 10.24.37 WIB menurut kolom waktu pengambilan server. Keduanya memperoleh waktu berlaku GFS pukul 10.00 WIB. Posisi dan kamera tetap sintetis. Jam tersebut tidak membuktikan waktu inisialisasi GFS. Pengujian memeriksa koneksi dan metadata. Belum ada pengukuran akurasi gabungan terhadap label ahli atau pengujian kamera dan kompas ponsel fisik.
+
+Perbaikan selama uji meliputi penyediaan model WASM pada Next.js, nama tombol yang dibaca teknologi bantu, pemisahan pesan dialog dari pengumuman navigasi Next.js di tes dan flag kompatibilitas Worker untuk menolak pengalihan eksternal. Lihat [keamanan](security-live.md), [sumber cuaca](live-weather.md) dan [batas ilmiah](live-science.md).
+
 ## Pengamatan, latihan dan mode offline · 21 Desember 2026
 
 Di Windows, `npm run build:worker` lulus lint, TypeScript, 33 tes dan pembuatan aset. `npm run test:pages` lulus 16 skenario di Chrome lokal. Paket offline berisi aplikasi, model, katalog dan 10 foto tambahan untuk latihan. Ukuran build lokal sekitar 111,5 MB.

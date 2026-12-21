@@ -40,7 +40,7 @@ for (const genus of ["Cirrus", "Cumulonimbus"]) {
     const heading = dialog.locator("h2").first();
     await expect(heading).toBeFocused();
     await expect(heading).not.toHaveText("Pratinjau foto");
-    console.log("Label " + genus + " · " + path.basename(file) + " · hasil " + await heading.innerText());
+    console.log("Label " + genus + " · hasil " + await heading.innerText());
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
   });

@@ -8,8 +8,8 @@ Bobot pengolah gambar tetap. Dari RGB 224 Ã— 224 yang dinormalisasi ke rentang â
 
 ## Data dan pemisahan
 
-- [Howard-Cloud-X](https://www.kaggle.com/datasets/imbikramsaha/howard-cloudx) menyediakan 1.419 JPG yang terbaca. Ejaan folder Cirroculumulus dinormalisasi ke Cirrocumulus. Sebanyak 271 berkas latih dan 9 berkas uji disisihkan. Tersisa 900 berkas latih dan 241 uji.
-- [CCSN](https://www.kaggle.com/datasets/mmichelli/cirrus-cumulus-stratus-nimbus-ccsn-database) menyediakan 2.543 foto. Setelah menyisihkan 219 foto, 2.324 foto dibagi secara berstrata dengan seed 2026 dan porsi uji 20%. Kelas Ct berarti jejak kondensasi. Kedua halaman Kaggle mencantumkan CC0. Berkas foto dataset tidak didistribusikan dalam ZIP.
+- [Howard-Cloud-X](https://www.kaggle.com/datasets/imbikramsaha/howard-cloudx) menyediakan 1.419 JPG yang terbaca. Ejaan folder Cirroculumulus dinormalisasi ke Cirrocumulus. Sebanyak 271 berkas latih dan 9 berkas uji disisihkan. Tersisa 898 berkas latih dan 241 uji.
+- [CCSN](https://www.kaggle.com/datasets/mmichelli/cirrus-cumulus-stratus-nimbus-ccsn-database) menyediakan 2.543 foto. Setelah menyisihkan 219 foto, 2.324 foto dibagi secara berstrata dengan seed 2026 menjadi 1.859 berkas latih dan 465 uji. Kelas Ct berarti jejak kondensasi. Kedua halaman Kaggle mencantumkan CC0. Berkas foto dataset tidak didistribusikan dalam ZIP.
 - [Daftar pengecualian](../scripts/exclude.json) mencakup potensi duplikat dan tumpang tindih dengan katalog. Pemeriksaan menggunakan hash berkas, jarak pHash 64 bit hingga 6, jarak hingga 8 bila korelasi luminans minimal 0,95, atau korelasi di atas 0,965. Kriteria ini dapat melewatkan atau keliru menandai foto yang mirip. Fitur piksel identik dengan data uji disisihkan lagi saat latihan.
 - Hasil Howard pernah dilihat saat membandingkan rancangan sehingga berfungsi sebagai evaluasi pengembangan. Data uji tidak digunakan untuk menyesuaikan bobot. Prapelatihan model dasar di luar kendali proyek. Satu label per foto dapat mengabaikan awan lain dan beberapa salinan memiliki anotasi berbeda.
 

@@ -49,6 +49,11 @@ train = np.r_[ids('train'), cc_train]
 seen = set(np.array(hashes)[test])
 train = np.array([i for i in train if hashes[i] not in seen])
 mean = X[train].mean(axis=0)
+# Independent live-camera gate. No test examples enter its threshold.
+similarity = normalize(X) @ normalize(mean[None, :])[0]
+cutoff = np.percentile(similarity[train], 2.5)
+print('live similarity cutoff', float(cutoff), 'held out by similarity alone',
+      int((similarity[test] < cutoff).sum()), 'of', len(test))
 V = normalize(X - mean)
 classifier = LogisticRegression(alpha=0.1, max_iter=1000, class_weight="balanced")
 classifier.fit(V[train], y[train])

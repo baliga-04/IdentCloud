@@ -7,7 +7,7 @@ export default defineConfig({
   ...base,
   timeout: 240000,
   testDir: "./tests",
-  testMatch: ["**/pages/*.spec.ts", "**/e2e/flows.spec.ts", "**/e2e/upload.spec.ts"],
+  testMatch: ["**/pages/*.spec.ts", "**/e2e/flows.spec.ts", "**/e2e/upload.spec.ts", "**/e2e/live.spec.ts"],
   grep: /Pages|Kamera sintetis|Izin kamera|Tolak format|Aksesibilitas|Navigasi papan|Menu ponsel|Kredit foto|Semua filter/,
   use: { ...base.use, baseURL: url },
   webServer: remote ? undefined : {

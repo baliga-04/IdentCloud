@@ -11,6 +11,8 @@ playwright-report/
 .venv/
 
 dist/
+public/models/
+public/ort/
 .wrangler/
 models/genera.onnx
 models/LICENSE.txt

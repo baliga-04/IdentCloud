@@ -4,6 +4,8 @@
 !tsconfig.json
 !next.config.ts
 !proxy.ts
+!scripts/build.mjs
+!scripts/browser-assets.mjs
 !postcss.config.mjs
 !app/
 !app/**
@@ -17,6 +19,8 @@
 !models/LICENSE.txt
 !public/
 !public/**
+public/ort/
+public/models/
 **/.env*
 **/*.key
 **/*.pem

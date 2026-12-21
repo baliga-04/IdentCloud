@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   ArrowUp, ArrowUpRight, BookOpen, Camera, ChevronRight, CircleHelp, CloudSun, Columns2,
-  Download, Focus, GraduationCap, ImageUp, LoaderCircle, Menu, ScanLine, Sun, Upload, X,
+  Download, Focus, GraduationCap, ImageUp, LoaderCircle, Menu, ScanEye, ScanLine, Sun, Upload, X,
 } from "lucide-react";
 import { catalog, type Cloud } from "@/lib/catalog";
 import CameraView from "@/components/CameraView";
+import LiveView from "@/components/LiveView";
 import PhotoView, { Features } from "@/components/PhotoView";
 import Dialog from "@/components/Dialog";
 import Compare from "@/components/Compare";
@@ -16,7 +17,7 @@ import Offline from "@/components/Offline";
 import Journal from "@/components/Journal";
 import type { Analysis } from "@/lib/contract";
 
-type Panel = "camera" | "guide" | "about" | "example" | { photo: File; id: number; reference?: Cloud } | { error: string };
+type Panel = "camera" | "live" | "guide" | "about" | "example" | { photo: File; id: number; reference?: Cloud } | { error: string };
 const groups = ["Semua", "Tinggi", "Menengah", "Rendah", "Vertikal"] as const;
 const photoUrl = (cloud: Cloud) => "/clouds/" + cloud.name.toLowerCase() + ".webp";
 
@@ -202,6 +203,10 @@ export default function Home() {
         </section>
 
         <section className="wrap shortcuts" aria-label="Alat pengamatan">
+          <button className="live-entry" onClick={() => setPanel("live")}>
+            <ScanEye aria-hidden />
+            <span>Identifikasi Langsung<small>Kamera dan prakiraan cuaca</small></span>
+          </button>
           <button onClick={() => compare([])}><Columns2 />Bandingkan awan</button>
           <button onClick={() => setJournal({})}><BookOpen />Jurnal awan</button>
           <button onClick={() => { setPractice([]); setTool("quiz"); }}><GraduationCap />Kuis awan</button>
@@ -244,6 +249,7 @@ export default function Home() {
         <Dialog key={typeof panel === "string" ? panel : "photo" in panel ? panel.id : "error"} close={close}>
           {picker()}
           {panel === "camera" && <CameraView onPhoto={receive} onPick={pick} />}
+          {panel === "live" && <LiveView onPick={pick} />}
           {(panel === "guide" || panel === "about") && <About onPick={pick} guide={panel === "guide"} roboflow={roboflow} />}
           {panel === "example" && <h2 id="panel-title" role="status"><LoaderCircle className="spin" /> Memuat contoh…</h2>}
           {typeof panel === "object" && ("photo" in panel

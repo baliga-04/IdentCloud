@@ -1,0 +1,52 @@
+/* Only the live shortcut spans a row on phones, leaving the original tools paired. */
+@media (min-width: 721px) {
+  .shortcuts:has(.live-entry) { grid-template-columns: 1.45fr 1.22fr 1fr 1fr; }
+}
+.shortcuts .live-entry { text-align: left; line-height: 1.35; }
+.live-entry small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 3px; }
+.shortcuts .live-entry svg { width: 26px; height: 26px; }
+@media (max-width: 720px) {
+  .shortcuts .live-entry {
+    grid-column: 1 / -1;
+    gap: 12px;
+    min-height: 60px;
+    border-bottom: 1px solid var(--edge);
+    margin-bottom: 6px;
+    padding-bottom: 8px;
+    font-size: 15px;
+  }
+  .shortcuts .live-entry ~ button:nth-child(even) { padding-left: 0; border-left: none; }
+  .shortcuts .live-entry ~ button:nth-child(odd) { padding-left: clamp(10px,5vw,36px); border-left: 1px solid var(--edge); }
+}
+
+.preview.live-lens { display: block; max-height: 43dvh; }
+.live-frame { position: relative; }
+.live-target {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  width: 44px; height: 44px; border: 2px solid white; border-radius: 50%;
+  box-shadow: 0 0 0 1px #10294780, inset 0 0 0 1px #10294780; pointer-events: none;
+}
+.live-aim { display: grid; gap: 8px; min-width: 0; }
+.live-aim label { font-size: 15px; font-weight: 700; }
+.live-aim select {
+  background: white; border: 1px solid #70859b; border-radius: 10px;
+  padding: 0 10px; width: 100%; min-width: 0; min-height: 46px; font-size: 16px;
+}
+.live-aim summary { color: var(--blue); cursor: pointer; font-size: 14px; font-weight: 650; }
+.live-shot p { margin-top: 8px; font-variant-numeric: tabular-nums; }
+.live-review[data-complete=true] .live-shot { display: flex; align-items: center; gap: 14px; }
+.live-review[data-complete=true] .live-shot p { margin: 0; }
+.live-review[data-complete=true] .preview { width: 25%; height: 80px; min-height: 0; border-radius: 10px; }
+.live-progress { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.panel .live-genus h3 { font-size: clamp(22px, 5vw, 28px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.live-genus p + p { margin-top: 8px; }
+.live-check { border-block: 1px solid var(--edge); padding-block: 16px; }
+.live-check .eyebrow { margin-right: 0; }
+.live-forecast { margin-top: 8px; }
+.live-forecast .link-button { font-size: 14px; gap: 4px; }
+.live-forecast .link-button svg { width: 16px; }
+.live-forecast summary { cursor: pointer; padding-block: 10px; font-size: 14px; font-weight: 650; color: var(--blue); }
+.live-forecast dl { display: grid; grid-template-columns: 1fr auto; font-size: 14px; gap: 4px; }
+.live-forecast dd { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.live-forecast details p { margin-top: 8px; }
+.live-forecast .notice + .notice { margin-top: 8px; }

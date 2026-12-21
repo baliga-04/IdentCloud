@@ -7,7 +7,7 @@ export const labels = [
 export const area = SIDE * SIDE;
 export type Head = { labels: string[]; center: number[]; weight: number[][]; bias: number[] };
 // The classifier only knows ten genera and contrails. Scene checks are heuristics.
-export function checkScene(pixels: Uint8Array): Analysis | undefined {
+export function checkScene(pixels: Uint8Array, requireDetail = false): Analysis | undefined {
   let light = 0, square = 0, blue = 0, sky = 0, warm = 0, sharpness = 0;
   const luma = new Float32Array(area);
   for (let i = 0; i < area; i++) {
@@ -35,7 +35,7 @@ export function checkScene(pixels: Uint8Array): Analysis | undefined {
     return { mode: "local", status: "clear", alternatives: [],
       message: "Bidang biru mendominasi foto. Belum terlihat bentuk awan yang jelas." };
   }
-  if (variance < 4 || (blue / area < 0.92 && (variance < 16 || sharpness / area < 1.5))) {
+  if (variance < 4 || ((requireDetail || blue / area < 0.92) && (variance < 16 || sharpness / area < 1.5))) {
     return { mode: "local", status: "blurry", alternatives: [],
       message: "Detail awan kurang jelas. Periksa fokus kamera atau pilih foto dengan kontras lebih baik." };
   }
@@ -68,9 +68,17 @@ export function interpret(scores: number[], strict = false): Analysis {
 
 // Arithmetic matches the Float32 feature extraction used by scripts/embed.mjs.
 export function classifyTokens(tokens: Float32Array, head: Head) {
+  return classifyFeatures(poolTokens(tokens), head);
+}
+
+export function poolTokens(tokens: Float32Array) {
   if (tokens.length !== 196 * 768) throw new Error("Unexpected token dimensions");
   const vector = new Float32Array(768);
   for (let i = 0; i < tokens.length; i++) vector[i % 768] += tokens[i] / 196;
+  return vector;
+}
+
+export function classifyFeatures(vector: Float32Array, head: Head) {
   const centered = head.center.map((value, j) => vector[j] - value);
   const scale = Math.hypot(...centered) || 1;
   const logits = head.weight.map((row, k) =>

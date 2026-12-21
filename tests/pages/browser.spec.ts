@@ -25,6 +25,14 @@ test("Pages menyajikan sitemap, robots dan beranda kanonis tanpa kesalahan font"
   expect(sitemap.headers()["content-type"]).toMatch(/^(application|text)\/xml/);
   const home = await page.goto("/");
   expect(home?.status()).toBe(200);
+  const headers = home!.headers();
+  expect(headers["permissions-policy"]).toBe("camera=(self), microphone=(), geolocation=(self)");
+  expect(headers["referrer-policy"]).toBe("no-referrer");
+  const policy = headers["content-security-policy"]?.split(/;\s*/);
+  expect(policy).toEqual(expect.arrayContaining([
+    "connect-src 'self'", "form-action 'self'", "frame-ancestors 'none'",
+    "media-src 'self' blob:", "script-src 'self' 'wasm-unsafe-eval'",
+  ]));
   expect(home?.headers()["x-robots-tag"] || "").not.toMatch(/noindex/i);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
   const locations = await page.evaluate(xml => {
