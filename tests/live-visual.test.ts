@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { InferenceSession, Tensor } from "onnxruntime-node";
+import { env, InferenceSession, Tensor } from "onnxruntime-web/wasm";
 import sharp from "sharp";
 import {
   area, checkScene, classifyFeatures, classifyTokens, labels, poolTokens, SIDE, type Head,
@@ -40,8 +40,11 @@ test("Live • ukuran berlebihan dan pembatalan berhenti sebelum dekode kanvas",
   await assert.rejects(inspectLivePhoto(invalid, AbortSignal.abort(), () => assert.fail()), { name: "AbortError" });
 });
 
-test("Live • ONNX nyata menerima foto langit dan menolak pola papan catur kelabu", async () => {
-  const model = await InferenceSession.create("models/siglip2.onnx", { intraOpNumThreads: 2 });
+test("Live • ONNX Web menerima foto langit dan menolak pola papan catur kelabu", async () => {
+  // Live capture uses WASM in both deployments. Native int8 kernels can
+  // disagree at the abstention threshold across build hosts.
+  env.wasm.numThreads = 1;
+  const model = await InferenceSession.create(await readFile("models/siglip2.onnx"), { executionProviders: ["wasm"] });
   const head: Head = JSON.parse(await readFile("models/head.json", "utf8"));
   // Negative control: the same greys as an overcast photograph pass the pixel checks.
   const board = Uint8Array.from({ length: area * 3 }, (_, i) => {
